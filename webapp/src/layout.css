@@ -1,0 +1,68 @@
+.viewport-backdrop {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--color-neutral-300);
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 560px) {
+  .app-shell {
+    margin: 20px 0;
+    height: calc(100dvh - 40px);
+    border-radius: 22px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--color-divider);
+  }
+}
+
+.screen { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+
+.screen-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 20px 20px 12px; border-bottom: 1px solid var(--color-divider); flex: none;
+}
+.screen-header-transparent { border-bottom: none; }
+.screen-header-titles { flex: 1; min-width: 0; }
+.screen-header-title { font-family: var(--font-heading); font-weight: 400; font-size: 21px; line-height: 1.1; }
+.screen-header-subtitle { font-size: 11px; color: color-mix(in srgb, var(--color-text) 50%, transparent); font-variant-numeric: tabular-nums; }
+
+.sticky-bottom {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 14px 20px 22px;
+  background: color-mix(in srgb, var(--color-bg) 93%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--color-divider);
+  flex: none;
+}
+
+.tab-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+  display: flex; padding: 9px 16px 16px; gap: 4px;
+  background: color-mix(in srgb, var(--color-bg) 93%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--color-divider);
+}
+.tab-bar-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 4px 0; cursor: pointer; background: none; border: none;
+  color: color-mix(in srgb, var(--color-text) 50%, transparent);
+  font-family: var(--font-body);
+}
+.tab-bar-item span { font-size: 10px; letter-spacing: 0.05em; }
+.tab-bar-item[data-active="true"] { color: var(--color-accent); }
+
+.top-app-bar {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 20px 20px 4px;
+}
