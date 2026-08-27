@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/classical-6030bebc-bfca-4025-8987-99b6ef73699b/styles.css">
+<script src="_ds/classical-6030bebc-bfca-4025-8987-99b6ef73699b/_ds_bundle.js"></script>
+<script src="./image-slot.js"></script>
+<style>
+body{margin:0;background:#f3f2f2}
+.pd-scroll{overflow-y:auto;scrollbar-width:none}
+.pd-scroll::-webkit-scrollbar{display:none}
+.pd-row{scrollbar-width:none}
+.pd-row::-webkit-scrollbar{display:none}
+@keyframes pd-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+
+<div style="display:flex;gap:56px;align-items:flex-start;padding:56px 64px;font-family:var(--font-body);color:var(--color-text)">
+
+  <div style="width:344px;flex:none">
+    <div style="font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--color-accent-700)">Interactive prototype · v1</div>
+    <h1 style="font-family:var(--font-heading);font-weight:400;font-size:46px;line-height:1.02;margin:14px 0 0">Podrum</h1>
+    <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:color-mix(in srgb,var(--color-text) 65%,transparent)">Every winery in one place — what you'll taste, what it costs, and a seat held in two taps.</p>
+    <hr class="hr">
+    <h6 style="margin:0 0 10px">What you told me</h6>
+    <p style="margin:0 0 16px;font-size:13.5px;line-height:1.65;text-align:justify">International visitors. Home leads with what's near me and free today. Warm, local voice. EUR. Full detail on every tasting — wines poured, price, how long, how many can fit. Transport spelled out, because nobody drives after a tasting.</p>
+    <h6 style="margin:0 0 10px">Design decisions</h6>
+    <p style="margin:0 0 16px;font-size:13.5px;line-height:1.65;text-align:justify">The home screen is a list of times, not a grid of pretty photos: distance, next slot, seats left. Availability is honest down to the chair, since a family cellar has six. Detail pages carry the full pour list as a table so a guest can decide without messaging anyone. Checkout is one screen — a booking should never feel like a form.</p>
+    <h6 style="margin:0 0 10px">The flow</h6>
+    <p style="margin:0 0 16px;font-size:13.5px;line-height:1.65">Near me today → map or search → tasting detail → winery profile → date, time, guests, transfer → pay → ticket → my tastings. All clickable. The second phone is the winery's side.</p>
+    <hr class="hr">
+    <h6 style="margin:0 0 10px">Next steps · your call</h6>
+    <p style="margin:0;font-size:13.5px;line-height:1.65;color:color-mix(in srgb,var(--color-text) 65%,transparent)">Instant confirm everywhere, or request-to-book for the smallest cellars? Groups over 8 — checkout or a quote? Multi-stop day routes (three cellars, one driver)? Drop photos on any image slot and the plates go live.</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px;align-items:center;flex:none">
+  <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+    <div style="height:874px;display:flex;flex-direction:column;background:var(--color-bg);font-family:var(--font-body)">
+
+      <!-- ══════════ DISCOVER ══════════ -->
+      <sc-if value="{{ isDiscover }}" hint-placeholder-val="{{ true }}">
+        <div style="padding:62px 22px 12px">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between">
+            <div>
+              <div style="font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--color-accent-700)">Hrvatska · Wine</div>
+              <div style="font-family:var(--font-heading);font-weight:400;font-size:30px;line-height:1.05;margin-top:3px">Podrum</div>
+            </div>
+            <div style="font-size:11px;text-align:right;line-height:1.45;color:color-mix(in srgb,var(--color-text) 50%,transparent)">Thursday, 13 Aug<br>Near Split · 29°C</div>
+          </div>
+          <div onClick="{{ goResults }}" style="display:flex;align-items:center;gap:9px;border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:9px 11px;cursor:pointer;margin-top:14px" style-hover="border-color:var(--color-accent)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--color-accent)"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4.3-4.3"></path></svg>
+            <span style="font-size:13.5px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">Region, winery or grape</span>
+          </div>
+        </div>
+
+        <div class="pd-scroll" style="flex:1;padding-bottom:104px">
+          <div style="padding:4px 22px 0">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:2px">
+              <div style="font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--color-accent-700)">Open today, near you</div>
+              <div style="flex:1;height:1px;background:var(--color-divider)"></div>
+              <div onClick="{{ goMap }}" style="font-size:11px;color:var(--color-accent);cursor:pointer">Map</div>
+            </div>
+            <sc-for list="{{ nearby }}" as="t" hint-placeholder-count="3">
+              <div onClick="{{ t.open }}" style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--color-divider);cursor:pointer;align-items:flex-start">
+                <div class="plate" style="width:78px;height:78px;flex:none;border-width:4px;border-radius:var(--radius-sm)">
+                  <image-slot id="{{ t.slotA }}" shape="rect" placeholder=" "></image-slot>
+                </div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;gap:6px;align-items:baseline">
+                    <span style="font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 45%,transparent);font-variant-numeric:tabular-nums">{{ t.dist }}</span>
+                    <span style="font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 45%,transparent)">· {{ t.place }}</span>
+                  </div>
+                  <div style="font-family:var(--font-heading);font-weight:600;font-size:15.5px;line-height:1.25;margin-top:4px">{{ t.title }}</div>
+                  <div style="font-size:11.5px;margin-top:3px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ t.winery }}</div>
+                  <div style="display:flex;gap:6px;align-items:center;margin-top:8px">
+                    <span class="tag tag-accent" style="font-variant-numeric:tabular-nums">{{ t.nextTime }}</span>
+                    <span style="font-size:11px;color:color-mix(in srgb,var(--color-text) 55%,transparent);font-variant-numeric:tabular-nums">{{ t.nextLeft }} left</span>
+                  </div>
+                </div>
+                <div style="text-align:right;font-variant-numeric:tabular-nums">
+                  <div style="font-family:var(--font-heading);font-size:16px">{{ t.priceLabel }}</div>
+                  <div style="font-size:10px;color:color-mix(in srgb,var(--color-text) 45%,transparent)">per guest</div>
+                  <div style="font-size:11px;margin-top:8px;color:var(--color-accent-700)">★ {{ t.rating }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="padding:20px 22px 10px;display:flex;align-items:baseline;gap:8px">
+            <div style="font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--color-accent-700)">Wine regions</div>
+            <div style="flex:1;height:1px;background:var(--color-divider)"></div>
+          </div>
+          <div class="pd-row" style="display:flex;gap:12px;overflow-x:auto;padding:0 22px 4px">
+            <sc-for list="{{ regionCards }}" as="r" hint-placeholder-count="4">
+              <div onClick="{{ r.open }}" style="flex:none;width:128px;cursor:pointer">
+                <div class="plate" style="height:92px;border-radius:var(--radius-md)">
+                  <image-slot id="{{ r.slot }}" shape="rect" placeholder="{{ r.name }}"></image-slot>
+                </div>
+                <div style="font-family:var(--font-heading);font-weight:600;font-size:14.5px;margin-top:8px">{{ r.name }}</div>
+                <div style="font-size:11px;color:color-mix(in srgb,var(--color-text) 50%,transparent);font-variant-numeric:tabular-nums">{{ r.count }} · {{ r.grape }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <hr class="hr" style="margin:22px">
+
+          <div style="padding:0 22px">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">
+              <div style="font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--color-accent-700)">Worth the drive</div>
+              <div style="flex:1;height:1px;background:var(--color-divider)"></div>
+            </div>
+            <div onClick="{{ openFeatured }}" style="cursor:pointer">
+              <div class="plate" style="height:178px;border-radius:var(--radius-md)">
+                <image-slot id="pd-featured" shape="rect" placeholder="Vineyard photograph"></image-slot>
+              </div>
+              <div style="font-family:var(--font-heading);font-weight:400;font-size:24px;line-height:1.15;margin-top:12px">{{ featured.title }}</div>
+              <div style="font-size:12px;margin-top:5px;color:color-mix(in srgb,var(--color-text) 58%,transparent)">{{ featured.winery }} · {{ featured.place }} · {{ featured.dist }}</div>
+              <p style="margin:8px 0 0;font-size:13px;line-height:1.62;text-align:justify;color:color-mix(in srgb,var(--color-text) 78%,transparent)">{{ featured.blurb }}</p>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:11px">
+                <span class="tag tag-outline" style="font-variant-numeric:tabular-nums">{{ featured.priceLabel }}</span>
+                <span style="font-size:11px;color:color-mix(in srgb,var(--color-text) 50%,transparent);font-variant-numeric:tabular-nums">{{ featured.dur }} · {{ featured.size }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══════════ SEARCH + FILTERS ══════════ -->
+      <sc-if value="{{ isResults }}">
+        <div style="padding:58px 22px 12px;border-bottom:1px solid var(--color-divider)">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div onClick="{{ back }}" class="btn btn-icon btn-secondary" style="cursor:pointer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m14 6-6 6 6 6"></path></svg>
+            </div>
+            <div style="flex:1">
+              <div style="font-family:var(--font-heading);font-weight:400;font-size:21px;line-height:1.1">{{ resultsTitle }}</div>
+              <div style="font-size:11px;color:color-mix(in srgb,var(--color-text) 50%,transparent);font-variant-numeric:tabular-nums">{{ resultsCount }}</div>
+            </div>
+            <div onClick="{{ goMap }}" class="btn btn-secondary" style="cursor:pointer;font-size:12px">Map</div>
+          </div>
+          <div class="pd-row" style="display:flex;gap:7px;overflow-x:auto;margin-top:13px;padding-bottom:2px">
+            <sc-for list="{{ regionChips }}" as="c" hint-placeholder-count="6">
+              <div onClick="{{ c.pick }}" class="{{ c.cls }}" style="flex:none;cursor:pointer;white-space:nowrap">{{ c.name }}</div>
+            </sc-for>
+          </div>
+          <div class="pd-row" style="display:flex;gap:7px;overflow-x:auto;margin-top:7px;padding-bottom:2px">
+            <sc-for list="{{ filterChips }}" as="f" hint-placeholder-count="4">
+              <div onClick="{{ f.pick }}" class="{{ f.cls }}" style="flex:none;cursor:pointer;white-space:nowrap">{{ f.name }}</div>
+            </sc-for>
+          </div>
+        </div>
+        <div class="pd-scroll" style="flex:1;padding:4px 22px 104px">
+          <sc-for list="{{ results }}" as="t" hint-placeholder-count="4">
+            <div onClick="{{ t.open }}" style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--color-divider);cursor:pointer;align-items:flex-start">
+              <div class="plate" style="width:86px;height:86px;flex:none;border-width:4px;border-radius:var(--radius-sm)">
+                <image-slot id="{{ t.slotB }}" shape="rect" placeholder=" "></image-slot>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-700)">{{ t.region }} · {{ t.dist }}</div>
+                <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;line-height:1.22;margin-top:3px">{{ t.title }}</div>
+                <div style="font-size:11.5px;margin-top:4px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ t.winery }} · {{ t.size }}</div>
+                <div style="display:flex;gap:7px;align-items:center;margin-top:7px;font-size:11px;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--color-text) 52%,transparent)">
+                  <span>{{ t.dur }}</span><span>·</span><span>★ {{ t.rating }}</span><span>·</span>
+                  <span style="font-family:var(--font-heading);font-size:14.5px;color:var(--color-text)">{{ t.priceLabel }}</span>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noResults }}">
+            <div style="padding:48px 0;text-align:center">
+              <div style="font-family:var(--font-heading);font-size:19px">Nothing open under those filters</div>
+              <div onClick="{{ clearFilters }}" class="btn btn-primary" style="cursor:pointer;margin-top:14px">Clear filters</div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ══════════ MAP ══════════ -->
+      <sc-if value="{{ isMap }}">
+        <div style="position:relative;flex:1;display:flex;flex-direction:column">
+          <div style="position:absolute;inset:0">
+            <image-slot id="pd-map" shape="rect" fit="cover" placeholder="Drop a map of the Croatian coast"></image-slot>
+          </div>
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(243,242,242,.55),rgba(243,242,242,.1) 30%,rgba(243,242,242,.9));pointer-events:none"></div>
+          <div style="position:relative;padding:58px 22px 0;display:flex;align-items:center;gap:10px">
+            <div onClick="{{ back }}" class="btn btn-icon btn-secondary" style="cursor:pointer;background:rgba(243,242,242,.9)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m14 6-6 6 6 6"></path></svg>
+            </div>
+            <div style="font-family:var(--font-heading);font-weight:400;font-size:21px;background:rgba(243,242,242,.9);padding:2px 8px;border-radius:var(--radius-sm)">Tastings near Split</div>
+          </div>
+          <div style="position:relative;flex:1">
+            <sc-for list="{{ pins }}" as="p" hint-placeholder-count="4">
+              <div onClick="{{ p.pick }}" style="{{ p.style }}">
+                <span style="font-size:10px;letter-spacing:.08em;text-transform:uppercase">{{ p.region }}</span>
+                <span style="font-family:var(--font-heading);font-size:14px;font-variant-numeric:tabular-nums">{{ p.priceLabel }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:relative;padding:0 16px 104px">
+            <div onClick="{{ mapCardOpen }}" class="card elev-md" style="cursor:pointer;background:var(--color-bg);gap:6px">
+              <div class="card-kicker">{{ mapPick.region }} · {{ mapPick.dist }}</div>
+              <div class="card-title">{{ mapPick.title }}</div>
+              <div style="font-size:12px;color:color-mix(in srgb,var(--color-text) 58%,transparent)">{{ mapPick.winery }} · {{ mapPick.dur }} · {{ mapPick.size }}</div>
+              <div class="card-meta" style="justify-content:space-between">
+                <span style="font-variant-numeric:tabular-nums">Next {{ mapPick.nextTime }} · {{ mapPick.nextLeft }} left</span>
+                <span style="font-family:var(--font-heading);font-size:15px;color:var(--color-text);font-variant-numeric:tabular-nums">{{ mapPick.priceLabel }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══════════ TASTING DETAIL ══════════ -->
+      <sc-if value="{{ isDetail }}">
+        <div class="pd-scroll" style="flex:1;padding-bottom:116px">
+          <div style="position:relative">
+            <div style="height:266px">
+              <image-slot id="{{ t.slotHero }}" shape="rect" placeholder="Winery photograph"></image-slot>
+            </div>
+            <div style="position:absolute;top:56px;left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none">
+              <div onClick="{{ back }}" style="pointer-events:auto;width:38px;height:38px;border-radius:50%;background:rgba(243,242,242,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-sm)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m14 6-6 6 6 6"></path></svg>
+              </div>
+              <div onClick="{{ toggleFav }}" style="pointer-events:auto;width:38px;height:38px;border-radius:50%;background:rgba(243,242,242,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-sm);color:var(--color-accent)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="{{ favFill }}" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"></path></svg>
+              </div>
+            </div>
+          </div>
+
+          <div style="padding:18px 22px 0">
+            <div style="font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--color-accent-700)">{{ t.region }} · {{ t.place }} · {{ t.dist }}</div>
+            <h2 style="font-weight:400;font-size:28px;line-height:1.12;margin:8px 0 0">{{ t.title }}</h2>
+            <div onClick="{{ goWinery }}" style="font-size:13px;margin-top:8px;cursor:pointer;color:color-mix(in srgb,var(--color-text) 62%,transparent)">Hosted by {{ t.host }} at <span style="color:var(--color-accent);text-decoration:underline;text-underline-offset:3px">{{ t.winery }}</span></div>
+
+            <div style="display:flex;margin-top:16px;border-top:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider)">
+              <sc-for list="{{ t.facts }}" as="f" hint-placeholder-count="3">
+                <div style="flex:1;padding:11px 0 11px 10px;border-left:1px solid var(--color-divider)">
+                  <div style="font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 45%,transparent)">{{ f.k }}</div>
+                  <div style="font-family:var(--font-heading);font-size:15px;margin-top:3px;font-variant-numeric:tabular-nums">{{ f.v }}</div>
+                </div>
+              </sc-for>
+            </div>
+
+            <p style="margin:16px 0 0;font-size:13.5px;line-height:1.68;text-align:justify">{{ t.long }}</p>
+
+            <h6 style="margin:24px 0 2px">In the glass · {{ t.pourCount }} pours</h6>
+            <table class="table" style="font-size:13px">
+              <tbody>
+                <sc-for list="{{ t.wines }}" as="w" hint-placeholder-count="4">
+                  <tr>
+                    <td style="padding-left:0;font-family:var(--font-heading);font-size:14.5px">{{ w.name }}</td>
+                    <td style="padding-right:0;font-size:12px;text-align:right;color:color-mix(in srgb,var(--color-text) 58%,transparent)">{{ w.note }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+
+            <h6 style="margin:24px 0 8px">On the table</h6>
+            <p style="margin:0;font-size:13px;line-height:1.62;color:color-mix(in srgb,var(--color-text) 78%,transparent)">{{ t.food }}</p>
+
+            <h6 style="margin:24px 0 8px">Getting there</h6>
+            <p style="margin:0;font-size:13px;line-height:1.62;border-left:1px solid var(--color-accent);padding-left:12px;color:color-mix(in srgb,var(--color-text) 78%,transparent)">{{ t.transport }} Add a return transfer when you book — {{ transferLabel }} a guest, and nobody has to drive.</p>
+
+            <h6 style="margin:24px 0 9px">Next available today</h6>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ detailSlots }}" as="s" hint-placeholder-count="4">
+                <div onClick="{{ s.pick }}" style="{{ s.style }}">
+                  <span style="font-family:var(--font-heading);font-size:14.5px;font-variant-numeric:tabular-nums">{{ s.time }}</span>
+                  <span style="font-size:10.5px;opacity:.62">{{ s.left }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="font-size:11.5px;margin-top:11px;color:color-mix(in srgb,var(--color-text) 50%,transparent)">{{ t.cancel }} · {{ t.langs }}</div>
+          </div>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;padding:14px 22px 30px;background:color-mix(in srgb,var(--color-bg) 93%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--color-divider);display:flex;align-items:center;gap:14px">
+          <div style="font-variant-numeric:tabular-nums">
+            <div style="font-family:var(--font-heading);font-size:20px;line-height:1">{{ t.priceLabel }}</div>
+            <div style="font-size:10.5px;color:color-mix(in srgb,var(--color-text) 45%,transparent)">per guest · {{ selectedSlotLabel }}</div>
+          </div>
+          <div onClick="{{ goBooking }}" class="btn btn-primary" style="flex:1;cursor:pointer;min-height:44px;font-size:15px">Reserve</div>
+        </div>
+      </sc-if>
+
+      <!-- ══════════ WINERY PROFILE ══════════ -->
+      <sc-if value="{{ isWinery }}">
+        <div class="pd-scroll" style="flex:1;padding-bottom:40px">
+          <div style="position:relative">
+            <div style="height:200px">
+              <image-slot id="{{ t.slotWinery }}" shape="rect" placeholder="The cellar"></image-slot>
+            </div>
+            <div onClick="{{ back }}" style="position:absolute;top:56px;left:16px;width:38px;height:38px;border-radius:50%;background:rgba(243,242,242,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-sm)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m14 6-6 6 6 6"></path></svg>
+            </div>
+          </div>
+          <div style="padding:18px 22px 0">
+            <div style="font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--color-accent-700)">{{ t.region }} · Family cellar</div>
+            <h2 style="font-weight:400;font-size:30px;margin:8px 0 0">{{ t.winery }}</h2>
+            <div style="font-size:12.5px;margin-top:6px;color:color-mix(in srgb,var(--color-text) 58%,transparent);font-variant-numeric:tabular-nums">{{ t.wineryMeta }}</div>
+            <p style="margin:14px 0 0;font-size:13.5px;line-height:1.68;text-align:justify">{{ t.wineryStory }}</p>
+            <hr class="hr">
+            <h6 style="margin:0 0 12px">Tastings here</h6>
+            <sc-for list="{{ wineryTastings }}" as="w" hint-placeholder-count="2">
+              <div onClick="{{ w.open }}" style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--color-divider);cursor:pointer">
+                <div>
+                  <div style="font-family:var(--font-heading);font-size:15.5px;line-height:1.25">{{ w.title }}</div>
+                  <div style="font-size:11.5px;margin-top:4px;color:color-mix(in srgb,var(--color-text) 52%,transparent);font-variant-numeric:tabular-nums">{{ w.dur }} · {{ w.size }}</div>
+                </div>
+                <div style="font-family:var(--font-heading);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap">{{ w.priceLabel }}</div>
+              </div>
+            </sc-for>
+            <h6 style="margin:22px 0 10px">Guests wrote</h6>
+            <sc-for list="{{ t.reviewList }}" as="r" hint-placeholder-count="2">
+              <div style="padding:12px 0;border-top:1px solid var(--color-divider)">
+                <div style="font-size:11px;color:var(--color-accent-700);font-variant-numeric:tabular-nums">★ {{ r.stars }} · {{ r.who }}</div>
+                <p style="margin:6px 0 0;font-size:13px;line-height:1.6;font-style:italic;color:color-mix(in srgb,var(--color-text) 80%,transparent)">{{ r.text }}</p>
+              </div>
+            </sc-for>
+            <div onClick="{{ backToDetail }}" class="btn btn-primary btn-block" style="cursor:pointer;min-height:44px;margin-top:18px">Back to the tasting</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══════════ BOOKING ══════════ -->
+      <sc-if value="{{ isBooking }}">
+        <div style="padding:58px 22px 12px;border-bottom:1px solid var(--color-divider);display:flex;align-items:center;gap:10px">
+          <div onClick="{{ back }}" class="btn btn-icon btn-secondary" style="cursor:pointer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m14 6-6 6 6 6"></path></svg>
+          </div>
+          <div>
+            <div style="font-family:var(--font-heading);font-weight:400;font-size:21px;line-height:1.1">Reserve</div>
+            <div style="font-size:11px;color:color-mix(in srgb,var(--color-text) 50%,transparent)">Step 1 of 2 · date, time, guests</div>
+          </div>
+        </div>
+        <div class="pd-scroll" style="flex:1;padding:16px 22px 128px">
+          <div style="font-family:var(--font-heading);font-size:19px;line-height:1.2">{{ t.title }}</div>
+          <div style="font-size:12px;margin-top:4px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ t.winery }} · {{ t.place }}</div>
+
+          <h6 style="margin:22px 0 9px">Date · August</h6>
+          <div class="pd-row" style="display:flex;gap:7px;overflow-x:auto;padding-bottom:2px">
+            <sc-for list="{{ days }}" as="d" hint-placeholder-count="6">
+              <div onClick="{{ d.pick }}" style="{{ d.style }}">
+                <div style="font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.6">{{ d.dow }}</div>
+                <div style="font-family:var(--font-heading);font-size:19px;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums">{{ d.num }}</div>
+                <div style="font-size:9px;opacity:.55;margin-top:2px">{{ d.foot }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <h6 style="margin:22px 0 9px">Time</h6>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <sc-for list="{{ bookingSlots }}" as="s" hint-placeholder-count="4">
+              <div onClick="{{ s.pick }}" style="{{ s.style }}">
+                <span style="font-family:var(--font-heading);font-size:15px;font-variant-numeric:tabular-nums">{{ s.time }}</span>
+                <span style="font-size:10.5px;opacity:.62">{{ s.left }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <h6 style="margin:22px 0 9px">Guests</h6>
+          <div style="display:flex;align-items:center;justify-content:space-between;border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:10px 12px">
+            <div>
+              <div style="font-size:13.5px">Adults</div>
+              <div style="font-size:11px;color:color-mix(in srgb,var(--color-text) 50%,transparent)">{{ t.size }} · {{ seatNote }}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px">
+              <div onClick="{{ dec }}" class="btn btn-icon btn-secondary" style="cursor:pointer;font-size:19px;line-height:1">−</div>
+              <div style="font-family:var(--font-heading);font-size:19px;min-width:18px;text-align:center;font-variant-numeric:tabular-nums">{{ guests }}</div>
+              <div onClick="{{ inc }}" class="btn btn-icon btn-secondary" style="cursor:pointer;font-size:19px;line-height:1">+</div>
+            </div>
+          </div>
+
+          <div onClick="{{ toggleTransfer }}" style="{{ transferStyle }}">
+            <span class="radio" style="pointer-events:none;margin-top:2px"><input type="checkbox" checked="{{ transfer }}" readOnly="{{ true }}"><span class="dot"></span></span>
+            <div>
+              <div style="font-size:13.5px">Return transfer from {{ t.pickup }}</div>
+              <div style="font-size:11.5px;margin-top:3px;line-height:1.5;color:color-mix(in srgb,var(--color-text) 58%,transparent)">Shared van, collects you 40 minutes before. {{ transferLabel }} per guest.</div>
+            </div>
+          </div>
+
+          <h6 style="margin:24px 0 2px">Summary</h6>
+          <table class="table" style="font-size:13px;font-variant-numeric:tabular-nums">
+            <tbody>
+              <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+                <tr><td style="padding-left:0">{{ l.k }}</td><td style="padding-right:0;text-align:right">{{ l.v }}</td></tr>
+              </sc-for>
+              <tr>
+                <td style="padding-left:0;border-bottom:0;font-family:var(--font-heading);font-size:16px">Total</td>
+                <td style="padding-right:0;border-bottom:0;text-align:right;font-family:var(--font-heading);font-size:16px">{{ totalLabel }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;padding:14px 22px 30px;background:color-mix(in srgb,var(--color-bg) 93%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--color-divider);display:flex;align-items:center;gap:14px">
+          <div style="font-variant-numeric:tabular-nums">
+            <div style="font-family:var(--font-heading);font-size:20px;line-height:1">{{ totalLabel }}</div>
+            <div style="font-size:10.5px;color:color-mix(in srgb,var(--color-text) 45%,transparent)">{{ whenLabel }}</div>
+          </div>
+          <div onClick="{{ goPay }}" class="btn btn-primary" style="flex:1;cursor:pointer;min-height:44px;font-size:15px">Continue</div>
+        </div>
+      </sc-if>
+
+      <!-- ══════════ CHECKOUT ══════════ -->
+      <sc-if value="{{ isPay }}">
+        <div style="padding:58px 22px 12px;border-bottom:1px solid var(--color-divider);display:flex;align-items:center;gap:10px">
+          <div onClick="{{ back }}" class="btn btn-icon btn-secondary" style="cursor:pointer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m14 6-6 6 6 6"></path></svg>
+          </div>
+          <div>
+            <div style="font-family:var(--font-heading);font-weight:400;font-size:21px;line-height:1.1">Checkout</div>
+            <div style="font-size:11px;color:color-mix(in srgb,var(--color-text) 50%,transparent)">Step 2 of 2 · confirmed instantly</div>
+          </div>
+        </div>
+        <div class="pd-scroll" style="flex:1;padding:16px 22px 128px">
+          <div class="card" style="gap:5px">
+            <div class="card-kicker">{{ whenLabel }}</div>
+            <div class="card-title" style="font-size:17px">{{ t.title }}</div>
+            <div style="font-size:12px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ t.winery }} · {{ guestLabel }}{{ transferSuffix }}</div>
+          </div>
+
+          <h6 style="margin:22px 0 10px">Who is coming</h6>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div class="field"><label>Name</label><input class="input" value="Elena Whitfield" readOnly="{{ true }}"></div>
+            <div class="field"><label>Email · your ticket goes here</label><input class="input" value="elena.w@gmail.com" readOnly="{{ true }}"></div>
+            <div class="field"><label>Mobile · the host may text about the gate</label><input class="input" value="+44 7700 900 812" readOnly="{{ true }}"></div>
+            <div class="field"><label>Anything we should know</label><textarea class="input" style="min-height:64px" placeholder="Allergies, a birthday, one guest not drinking…"></textarea></div>
+          </div>
+
+          <h6 style="margin:22px 0 10px">Payment</h6>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ payMethods }}" as="p" hint-placeholder-count="3">
+              <div onClick="{{ p.pick }}" style="{{ p.style }}">
+                <span class="radio" style="pointer-events:none"><input type="radio" checked="{{ p.on }}" readOnly="{{ true }}"><span class="dot"></span></span>
+                <span style="font-size:13.5px">{{ p.name }}</span>
+                <span style="margin-left:auto;font-size:11px;color:color-mix(in srgb,var(--color-text) 45%,transparent)">{{ p.note }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <table class="table" style="font-size:13px;margin-top:20px;font-variant-numeric:tabular-nums">
+            <tbody>
+              <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+                <tr><td style="padding-left:0">{{ l.k }}</td><td style="padding-right:0;text-align:right">{{ l.v }}</td></tr>
+              </sc-for>
+              <tr>
+                <td style="padding-left:0;border-bottom:0;font-family:var(--font-heading);font-size:16px">Total</td>
+                <td style="padding-right:0;border-bottom:0;text-align:right;font-family:var(--font-heading);font-size:16px">{{ totalLabel }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="font-size:11.5px;margin-top:9px;line-height:1.55;color:color-mix(in srgb,var(--color-text) 50%,transparent)">{{ t.cancel }} No booking fee — the cellar keeps the rest.</div>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;padding:14px 22px 30px;background:color-mix(in srgb,var(--color-bg) 93%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--color-divider)">
+          <div onClick="{{ confirm }}" class="btn btn-primary btn-block" style="cursor:pointer;min-height:46px;font-size:15px;margin-top:0">{{ payLabel }}</div>
+        </div>
+      </sc-if>
+
+      <!-- ══════════ TICKET ══════════ -->
+      <sc-if value="{{ isTicket }}">
+        <div class="pd-scroll" style="flex:1;padding:76px 22px 40px;animation:pd-in .5s ease both">
+          <div style="text-align:center">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.2" style="margin:0 auto"><circle cx="12" cy="12" r="10"></circle><path d="m7.5 12.4 3 3 6-6.4"></path></svg>
+            <div style="font-family:var(--font-heading);font-weight:400;font-size:28px;margin-top:14px;line-height:1.15">Your seats are held</div>
+            <div style="font-size:13px;margin-top:8px;line-height:1.6;color:color-mix(in srgb,var(--color-text) 60%,transparent)">{{ latest.hostLine }}</div>
+          </div>
+          <div class="card elev-sm" style="margin-top:24px">
+            <div class="card-kicker">{{ latest.ref }}</div>
+            <div class="card-title" style="font-size:19px">{{ latest.title }}</div>
+            <div style="font-size:12px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ latest.winery }} · {{ latest.place }}</div>
+            <hr class="hr" style="margin:6px 0 0">
+            <table class="table" style="font-size:13px;font-variant-numeric:tabular-nums">
+              <tbody>
+                <sc-for list="{{ latest.rows }}" as="r" hint-placeholder-count="5">
+                  <tr><td style="padding-left:0;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ r.k }}</td><td style="padding-right:0;text-align:right">{{ r.v }}</td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <div class="btn btn-secondary" style="flex:1;cursor:pointer">Add to calendar</div>
+            <div class="btn btn-secondary" style="flex:1;cursor:pointer">Directions</div>
+          </div>
+          <div onClick="{{ goTrips }}" class="btn btn-primary btn-block" style="cursor:pointer;min-height:44px">See my tastings</div>
+          <div onClick="{{ goDiscover }}" class="btn btn-ghost btn-block" style="cursor:pointer">Keep browsing</div>
+        </div>
+      </sc-if>
+
+      <!-- ══════════ MY TASTINGS ══════════ -->
+      <sc-if value="{{ isTrips }}">
+        <div style="padding:62px 22px 12px;border-bottom:1px solid var(--color-divider)">
+          <div style="font-family:var(--font-heading);font-weight:400;font-size:28px">My tastings</div>
+        </div>
+        <div class="pd-scroll" style="flex:1;padding:16px 22px 104px">
+          <sc-if value="{{ hasBookings }}" hint-placeholder-val="{{ true }}">
+            <div>
+              <h6 style="margin:0 0 11px">Upcoming</h6>
+              <sc-for list="{{ bookings }}" as="b" hint-placeholder-count="1">
+                <div class="card elev-sm" style="margin-bottom:12px;gap:5px">
+                  <div class="card-kicker">{{ b.when }}</div>
+                  <div class="card-title">{{ b.title }}</div>
+                  <div style="font-size:12px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ b.winery }} · {{ b.guestLabel }}{{ b.transferSuffix }}</div>
+                  <div class="card-meta" style="justify-content:space-between;margin-top:2px">
+                    <span style="font-variant-numeric:tabular-nums">{{ b.ref }}</span>
+                    <span style="font-variant-numeric:tabular-nums;font-family:var(--font-heading);font-size:14px;color:var(--color-text)">{{ b.total }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noBookings }}">
+            <div style="padding:44px 0;text-align:center">
+              <div style="font-family:var(--font-heading);font-size:20px">Nothing booked yet</div>
+              <div style="font-size:13px;margin-top:8px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">Tickets, cellar addresses and pickup times will live here.</div>
+              <div onClick="{{ goDiscover }}" class="btn btn-primary" style="cursor:pointer;margin-top:16px">Browse tastings</div>
+            </div>
+          </sc-if>
+          <h6 style="margin:22px 0 4px">Saved</h6>
+          <div style="border-top:1px solid var(--color-divider)">
+            <sc-for list="{{ saved }}" as="s" hint-placeholder-count="2">
+              <div onClick="{{ s.open }}" style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--color-divider);cursor:pointer">
+                <div>
+                  <div style="font-family:var(--font-heading);font-size:15px">{{ s.title }}</div>
+                  <div style="font-size:11.5px;color:color-mix(in srgb,var(--color-text) 50%,transparent);font-variant-numeric:tabular-nums">{{ s.region }} · {{ s.priceLabel }}</div>
+                </div>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.6"><path d="m10 6 6 6-6 6"></path></svg>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ══════════ TAB BAR ══════════ -->
+      <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+        <div style="position:absolute;left:0;right:0;bottom:0;display:flex;padding:9px 20px 26px;gap:4px;background:color-mix(in srgb,var(--color-bg) 93%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--color-divider)">
+          <div onClick="{{ goDiscover }}" style="{{ tabDiscover }}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5.2-5.2 2 2-5.2Z"></path></svg>
+            <span style="font-size:10px;letter-spacing:.05em">Nearby</span>
+          </div>
+          <div onClick="{{ goMap }}" style="{{ tabMap }}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Z"></path><path d="M9 4v14M15 6v14"></path></svg>
+            <span style="font-size:10px;letter-spacing:.05em">Map</span>
+          </div>
+          <div onClick="{{ goResults }}" style="{{ tabSearch }}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4.3-4.3"></path></svg>
+            <span style="font-size:10px;letter-spacing:.05em">Search</span>
+          </div>
+          <div onClick="{{ goTrips }}" style="{{ tabTrips }}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9.5a2 2 0 0 0 0 5V18h18v-3.5a2 2 0 0 1 0-5V6H3Z"></path><path d="M12 7v10" stroke-dasharray="2 2.4"></path></svg>
+            <span style="font-size:10px;letter-spacing:.05em">Tastings</span>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </x-import>
+  <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 45%,transparent)">Guest app · tap anything</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px;align-items:center;flex:none">
+  <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+    <div style="height:874px;display:flex;flex-direction:column;background:var(--color-bg);font-family:var(--font-body)">
+      <div style="padding:62px 22px 12px;border-bottom:1px solid var(--color-divider)">
+        <div style="font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--color-accent-700)">Podrum for wineries</div>
+        <div style="font-family:var(--font-heading);font-weight:400;font-size:27px;margin-top:4px">Dvor Brajković</div>
+        <div style="font-size:11.5px;margin-top:5px;color:color-mix(in srgb,var(--color-text) 52%,transparent);font-variant-numeric:tabular-nums">Thursday, 13 Aug · 14 guests booked · €512</div>
+      </div>
+      <div class="pd-scroll" style="flex:1;padding:16px 22px 40px">
+        <h6 style="margin:0 0 4px">Today</h6>
+        <table class="table" style="font-size:13px;font-variant-numeric:tabular-nums">
+          <thead><tr><th style="padding-left:0">Time</th><th>Party</th><th style="padding-right:0;text-align:right">Seats</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ hostToday }}" as="h" hint-placeholder-count="4">
+              <tr>
+                <td style="padding-left:0;font-family:var(--font-heading);font-size:14.5px">{{ h.time }}</td>
+                <td>{{ h.who }}<div style="font-size:10.5px;color:color-mix(in srgb,var(--color-text) 48%,transparent)">{{ h.note }}</div></td>
+                <td style="padding-right:0;text-align:right">{{ h.seats }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+
+        <h6 style="margin:22px 0 10px">Needs you</h6>
+        <div class="card elev-sm" style="gap:6px">
+          <div class="card-kicker">Group of 11 · Saturday 16:30</div>
+          <div class="card-title" style="font-size:16px">Over your table of eight</div>
+          <div style="font-size:12.5px;line-height:1.55;color:color-mix(in srgb,var(--color-text) 70%,transparent)">Milan R. asks for eleven. Two tables in the courtyard would fit — quote or decline?</div>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <div class="btn btn-primary" style="flex:1;cursor:pointer">Send quote</div>
+            <div class="btn btn-secondary" style="flex:1;cursor:pointer">Decline</div>
+          </div>
+        </div>
+
+        <h6 style="margin:22px 0 9px">Seats and capacity</h6>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <sc-for list="{{ hostCaps }}" as="c" hint-placeholder-count="3">
+            <div style="border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:11px 12px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline">
+                <span style="font-family:var(--font-heading);font-size:15px">{{ c.name }}</span>
+                <span style="font-size:11.5px;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--color-text) 52%,transparent)">{{ c.label }}</span>
+              </div>
+              <div style="height:3px;margin-top:9px;background:var(--color-neutral-300);border-radius:2px">
+                <div style="{{ c.barStyle }}"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <h6 style="margin:22px 0 4px">This month</h6>
+        <table class="table" style="font-size:13px;font-variant-numeric:tabular-nums">
+          <tbody>
+            <sc-for list="{{ hostStats }}" as="s" hint-placeholder-count="4">
+              <tr><td style="padding-left:0;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ s.k }}</td><td style="padding-right:0;text-align:right;font-family:var(--font-heading);font-size:15px">{{ s.v }}</td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <div class="btn btn-secondary btn-block" style="cursor:pointer;margin-top:16px">Close 19:30 slot today</div>
+      </div>
+    </div>
+  </x-import>
+  <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 45%,transparent)">Winery side · reference</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1520,&quot;height&quot;:1060}}">
+class Component extends DCLogic {
+  state = { screen: 'discover', id: 'malvazija', region: 'All', filter: null, guests: 2, dayIdx: 0, slotIdx: 1, transfer: false, pay: 'card', fav: {}, bookings: [], latest: null, mapId: 'grk' };
+
+  T = [
+    { id: 'malvazija', title: 'Malvazija, straight from the amphora', winery: 'Dvor Brajković', host: 'Ivana', place: 'Rovinjsko Selo', region: 'Istria', dist: '9 km', price: 38, dur: '90 min', size: '2–8 guests', rating: '4.9', reviews: 128, grape: 'Malvazija', pickup: 'Rovinj old town', langs: 'Hosted in Croatian, English, Italian',
+      blurb: 'Six amphorae in a stone cellar under an olive grove, and the family who has filled them since 1974.',
+      long: 'Ivana pours four Malvazijas side by side — steel, acacia, amphora, and one left on its skins for a hundred days — so you can taste what the vessel does to a grape. You sit at the long table in the cellar itself, cool and dim even in August, while she opens bottles and answers whatever you ask.',
+      food: 'Bread, olive oil pressed forty metres away, Istrian cheese, and a plate of pršut. Enough that you will not need lunch after.',
+      transport: 'Eighteen minutes inland from Rovinj, the last stretch on an unlit gravel track.',
+      cancel: 'Free cancellation until 24 hours before.',
+      wines: [{ name: 'Malvazija, steel', note: 'Green almond, sea salt' }, { name: 'Malvazija, acacia', note: 'Quince, beeswax' }, { name: 'Malvazija, amphora', note: '100 days on skins' }, { name: 'Teran, 2021', note: 'Iron, sour cherry' }],
+      slots: [{ time: '11:00', left: '4 seats' }, { time: '14:30', left: '6 seats' }, { time: '17:00', left: '2 seats' }, { time: '19:30', left: 'Full', full: true }],
+      wineryMeta: 'Founded 1974 · 4.5 ha · 11 000 bottles a year · Organic since 2016',
+      wineryStory: 'Three generations on the same slope above Rovinj: Ivana runs the cellar, her father still prunes, her son bottles. Nothing here is filtered and nothing is hurried — the amphorae came in 2016 after a summer spent in Georgia, and they have not gone back to steel-only since.',
+      reviewList: [{ stars: '5.0', who: 'Marta, Warsaw', text: 'Ivana opened a fifth bottle that was not on the list because we asked what she drinks at home. Two hours went somewhere.' }, { stars: '4.8', who: 'Tom, Melbourne', text: 'Book the transfer. The track in the dark is not a road you want to meet after four glasses.' }],
+      alt: [{ title: 'Harvest morning — pick, then taste', dur: '4 h', size: '2–6 guests', price: 75 }, { title: 'Olive oil and Malvazija, short pour', dur: '45 min', size: '2–10 guests', price: 22 }] },
+    { id: 'grk', title: 'Grk of Lumbarda, grown in sand', winery: 'Podrum Marinović', host: 'Ana', place: 'Lumbarda, Korčula', region: 'Korčula', dist: '12 km', price: 32, dur: '75 min', size: '2–10 guests', rating: '4.9', reviews: 74, grape: 'Grk', pickup: 'Korčula town gate', langs: 'Hosted in Croatian, English, German',
+      blurb: 'A white grape with no pollen of its own, grown in sand on one bay of one island and almost nowhere else on earth.',
+      long: 'Grk has only female flowers, so every third row is Plavac planted to pollinate it. Ana explains this standing barefoot in the sand between them, then pours three Grks and a rosé in the courtyard while the afternoon boats go past. Bring a hat — the vineyard has no shade at all.',
+      food: 'Salted anchovies, capers off the wall, sheep cheese, and warm bread with the season\u2019s first oil.',
+      transport: 'Four kilometres from Korčula town — flat, bikeable, and the bus stops outside the gate.',
+      cancel: 'Free cancellation until 24 hours before.',
+      wines: [{ name: 'Grk, 2023', note: 'Bitter lemon, sage' }, { name: 'Grk, barrel', note: 'Wax, saline' }, { name: 'Rosé of Plavac', note: 'Watermelon rind' }, { name: 'Prošek, chilled', note: 'Dessert, one glass' }],
+      slots: [{ time: '11:30', left: '8 seats' }, { time: '15:00', left: '5 seats' }, { time: '18:30', left: '3 seats' }, { time: '20:00', left: 'Full', full: true }],
+      wineryMeta: 'Founded 1936 · 2.1 ha of sand · 6 000 bottles a year · Four rows of Plavac for pollen',
+      wineryStory: 'The Marinović family has worked the same sandy bay since the thirties, when Grk was farm wine and nobody outside Lumbarda had heard of it. Ana came back from a hotel job in Vienna to take the cellar over and has spent six years convincing sommeliers that a grape with no pollen is worth the trouble.',
+      reviewList: [{ stars: '5.0', who: 'Sophie, Lyon', text: 'We cycled out, tasted four wines in the sand, and swam on the way back. Perfect afternoon of the whole trip.' }, { stars: '4.9', who: 'Dan, Dublin', text: 'Ana is a walking encyclopedia and never once made us feel stupid for asking.' }],
+      alt: [{ title: 'Sand, sea, and four glasses at sunset', dur: '2 h', size: '2–6 guests', price: 48 }, { title: 'Quick pour on the way to the ferry', dur: '30 min', size: '1–4 guests', price: 16 }] },
+    { id: 'plavac', title: 'Plavac Mali on the Dingač slopes', winery: 'Konoba Lučić', host: 'Marin', place: 'Potomje, Pelješac', region: 'Pelješac', dist: '38 km', price: 45, dur: '2 h', size: '2–6 guests', rating: '4.8', reviews: 96, grape: 'Plavac Mali', pickup: 'Orebić ferry pier', langs: 'Hosted in Croatian, English',
+      blurb: 'A vertical of four vintages on the steepest vineyard in Croatia, tasted where the sea glare comes back up into the vines.',
+      long: 'The slope runs at forty-five degrees to the water and Marin walks you up ten minutes of it before anyone drinks anything. That is the point: the heat, the white stone and the light off the channel are all in the glass afterwards. Four vintages, an anchovy plate, and a chair in the shade if you need one.',
+      food: 'Anchovies, capers, hard sheep cheese, and dark bread. Ask for the smoked figs.',
+      transport: 'An hour from Dubrovnik, two from Split; the road ends at the cellar door.',
+      cancel: 'Free cancellation until 48 hours before.',
+      wines: [{ name: 'Plavac Mali, 2022', note: 'Fig, dried herb' }, { name: 'Dingač, 2019', note: 'Carob, tar' }, { name: 'Dingač, 2016', note: 'Opening now' }, { name: 'Prošek', note: 'Dessert, poured cold' }],
+      slots: [{ time: '10:30', left: '2 seats' }, { time: '13:00', left: '4 seats' }, { time: '16:30', left: '6 seats' }, { time: '18:00', left: 'Full', full: true }],
+      wineryMeta: 'Founded 1961 · 3.2 ha at 45° · 9 000 bottles a year · Everything picked by hand',
+      wineryStory: 'Marin\u2019s grandfather terraced the Dingač slope with a mule and a crowbar. Nothing mechanical has ever been up there and nothing ever will be; the family picks the whole harvest by hand in September, carrying crates down a path they will happily show you.',
+      reviewList: [{ stars: '5.0', who: 'Anja, Berlin', text: 'Climbing the slope first changes how the wine tastes. I did not expect that to be literally true.' }, { stars: '4.7', who: 'Greg, Toronto', text: 'Two hours flew. Take the transfer — the road back is all switchbacks.' }],
+      alt: [{ title: 'Vertical of six, in the barrel room', dur: '2.5 h', size: '2–4 guests', price: 68 }, { title: 'Sunset pour on the terrace', dur: '1 h', size: '2–8 guests', price: 30 }] },
+    { id: 'bogdanusa', title: 'Bogdanuša at sunset, Hvar', winery: 'Vinarija Stipetić', host: 'Petra', place: 'Jelsa, Hvar', region: 'Hvar', dist: '24 km', price: 40, dur: '90 min', size: '2–8 guests', rating: '4.8', reviews: 111, grape: 'Bogdanuša', pickup: 'Jelsa harbour',  langs: 'Hosted in Croatian, English, French',
+      blurb: 'An island white once poured only at church feasts, drunk on a terrace above the Stari Grad plain.',
+      long: 'The name means gift of God, and for centuries it was kept for feast days. Petra pours it young and cold, then a barrel version, then the Plavac her uncle makes, on a terrace that looks down the oldest continuously farmed field in Europe. Come for the last slot; the light does half the work.',
+      food: 'Lavender honey, goat cheese, olives cured in the cellar, and gregada if you book the long version.',
+      transport: 'Twenty minutes from Stari Grad ferry; a taxi from Hvar town is about thirty euro.',
+      cancel: 'Free cancellation until 24 hours before.',
+      wines: [{ name: 'Bogdanuša, 2024', note: 'Lemon blossom, chalk' }, { name: 'Bogdanuša, barrel', note: 'Dried pear' }, { name: 'Plavac Mali', note: 'From the plain' }, { name: 'Rakija, herbal', note: 'One small glass' }],
+      slots: [{ time: '12:00', left: '6 seats' }, { time: '16:00', left: '4 seats' }, { time: '19:00', left: '2 seats' }, { time: '20:30', left: 'Full', full: true }],
+      wineryMeta: 'Founded 1988 · 5.8 ha on the plain · 14 000 bottles a year · UNESCO field',
+      wineryStory: 'The vines sit inside the Stari Grad plain, divided by dry stone walls the Greeks laid out in the fourth century BC. Petra is the second generation to bottle here and treats Bogdanuša as the island\u2019s real signature, whatever the mainland says about Plavac.',
+      reviewList: [{ stars: '4.9', who: 'Ines, Ljubljana', text: 'The 19:00 slot with the light going down over the plain. Nothing else on Hvar came close.' }, { stars: '4.6', who: 'Paul, Utrecht', text: 'Small, personal, no bus groups. Petra remembered we had a nine-year-old and brought juice.' }],
+      alt: [{ title: 'Supper on the terrace, five wines', dur: '3 h', size: '2–6 guests', price: 72 }, { title: 'Walk the stone walls, then taste', dur: '2 h', size: '2–8 guests', price: 46 }] },
+    { id: 'grasevina', title: 'Graševina and the river light', winery: 'Kuća Ilić', host: 'Josip', place: 'Kutjevo', region: 'Slavonia', dist: '210 km', price: 28, dur: '2 h', size: '2–12 guests', rating: '4.7', reviews: 58, grape: 'Graševina', pickup: 'Požega station', langs: 'Hosted in Croatian, English',
+      blurb: 'Inland Croatia, oak barrels the size of a room, and the country\u2019s everyday white taken seriously.',
+      long: 'The cellars at Kutjevo have been in use since 1232 and the barrel hall still smells of it. Josip pours five Graševinas from bone-dry to late harvest and explains, patiently, why the grape is underestimated everywhere except the room you are standing in.',
+      food: 'Kulen, smoked river fish, sheep cheese, and a bowl of paprika stew if you stay past the fifth glass.',
+      transport: 'Two hours east of Zagreb by car, or the train to Pleternica and a short taxi.',
+      cancel: 'Free cancellation until 24 hours before.',
+      wines: [{ name: 'Graševina, dry', note: 'Apple, white pepper' }, { name: 'Graševina, barrel', note: 'Hazelnut' }, { name: 'Late harvest', note: 'Honeyed, cold' }, { name: 'Frankovka', note: 'Red, served chilled' }],
+      slots: [{ time: '10:00', left: '10 seats' }, { time: '13:30', left: '8 seats' }, { time: '16:00', left: '6 seats' }, { time: '19:00', left: '4 seats' }],
+      wineryMeta: 'Founded 1904 · 12 ha · 40 000 bottles a year · Cellar in use since 1232',
+      wineryStory: 'Kutjevo is where Graševina became Croatia\u2019s workhorse white, and the Ilić family has bottled inside the old cellar network for four generations. Josip keeps a bottle of his grandfather\u2019s 1974 on the shelf, unopened, as an argument that the grape ages.',
+      reviewList: [{ stars: '4.8', who: 'Nina, Vienna', text: 'Worth the drive inland. Five wines, two hours, and a lesson in a grape I had written off.' }, { stars: '4.5', who: 'Ben, Chicago', text: 'Bring a jacket — the barrel hall is cold in August, which is the whole point.' }] }
+  ];
+
+  eur(n) { return '€' + n; }
+  get t() { return this.T.find(x => x.id === this.state.id) || this.T[0]; }
+  cap(t) { return parseInt(String(t.size).split('–')[1], 10) || 8; }
+  nav(screen, extra) { this.setState(Object.assign({ screen }, extra || {})); }
+
+  dayList() {
+    const dows = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'];
+    const foots = ['Today', 'Tomorrow', '', '', '', '', ''];
+    return dows.map((dow, i) => ({ dow, num: 13 + i, foot: foots[i] || '' }));
+  }
+  get whenText() {
+    const d = this.dayList()[this.state.dayIdx];
+    const s = this.t.slots[this.state.slotIdx] || this.t.slots[0];
+    return d.dow + ' ' + d.num + ' Aug · ' + s.time;
+  }
+  get total() {
+    const g = this.state.guests;
+    return this.t.price * g + (this.state.transfer ? 15 * g : 0);
+  }
+
+  cellStyle(on, extra) {
+    return 'display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--radius-md);border:1px solid ' +
+      (on ? 'var(--color-accent)' : 'var(--color-divider)') +
+      (on ? ';box-shadow:inset 0 0 0 1px var(--color-accent);color:var(--color-accent-700)' : '') +
+      ';background:' + (on ? 'color-mix(in srgb,var(--color-accent) 9%,transparent)' : 'transparent') + ';' + (extra || '');
+  }
+  tabStyle(on) {
+    return 'flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0;color:' +
+      (on ? 'var(--color-accent)' : 'color-mix(in srgb,var(--color-text) 50%,transparent)');
+  }
+
+  renderVals() {
+    const s = this.state, t = this.t, self = this;
+    const open = (id) => () => self.setState({ id, screen: 'detail', slotIdx: 1, guests: 2, transfer: false, dayIdx: 0 });
+    const price = (x) => this.eur(x.price);
+    const brief = (x, extra) => Object.assign({
+      id: x.id, title: x.title, winery: x.winery, region: x.region, place: x.place, dist: x.dist, dur: x.dur, size: x.size,
+      rating: x.rating, priceLabel: price(x), nextTime: x.slots[0].time, nextLeft: x.slots[0].left.replace(' seats', '').replace(' seat', ''),
+      open: open(x.id), slotA: 'pd-a-' + x.id, slotB: 'pd-b-' + x.id
+    }, extra || {});
+
+    const near = ['malvazija', 'grk', 'bogdanusa'].map(id => brief(this.T.find(x => x.id === id)));
+    const featured = this.T.find(x => x.id === 'plavac');
+
+    const regionsMeta = [
+      { name: 'Istria', count: '24 cellars', grape: 'Malvazija' },
+      { name: 'Pelješac', count: '17 cellars', grape: 'Plavac Mali' },
+      { name: 'Korčula', count: '9 cellars', grape: 'Grk' },
+      { name: 'Hvar', count: '12 cellars', grape: 'Bogdanuša' },
+      { name: 'Slavonia', count: '31 cellars', grape: 'Graševina' }
+    ];
+
+    let list = this.T.filter(x => s.region === 'All' || x.region === s.region);
+    if (s.filter === 'Under €35') list = list.filter(x => x.price < 35);
+    if (s.filter === 'Free today') list = list.filter(x => x.slots.some(sl => !sl.full));
+    if (s.filter === 'Family cellars') list = list.filter(x => this.cap(x) <= 8);
+    if (s.filter === 'Groups of 8+') list = list.filter(x => this.cap(x) >= 8);
+
+    const mapPick = this.T.find(x => x.id === s.mapId) || this.T[0];
+    const pinPos = [{ id: 'malvazija', top: '12%', left: '16%' }, { id: 'grk', top: '46%', left: '58%' }, { id: 'plavac', top: '68%', left: '28%' }, { id: 'bogdanusa', top: '30%', left: '72%' }];
+
+    const lines = [
+      { k: this.eur(t.price) + ' × ' + s.guests + ' guest' + (s.guests > 1 ? 's' : ''), v: this.eur(t.price * s.guests) }
+    ];
+    if (s.transfer) lines.push({ k: 'Return transfer × ' + s.guests, v: this.eur(15 * s.guests) });
+
+    const latest = s.latest;
+
+    return {
+      isDiscover: s.screen === 'discover', isResults: s.screen === 'results', isMap: s.screen === 'map',
+      isDetail: s.screen === 'detail', isWinery: s.screen === 'winery', isBooking: s.screen === 'booking',
+      isPay: s.screen === 'pay', isTicket: s.screen === 'ticket', isTrips: s.screen === 'trips',
+      showTabs: ['discover', 'results', 'map', 'trips'].indexOf(s.screen) >= 0,
+
+      t: Object.assign({}, t, {
+        priceLabel: price(t), pourCount: t.wines.length, slotHero: 'pd-hero-' + t.id, slotWinery: 'pd-win-' + t.id,
+        facts: [{ k: 'Price', v: price(t) }, { k: 'Length', v: t.dur }, { k: 'Table', v: t.size.replace(' guests', '') }]
+      }),
+      featured: Object.assign({}, brief(featured), { blurb: featured.blurb }),
+      openFeatured: open(featured.id),
+      nearby: near,
+      regionCards: regionsMeta.map(r => Object.assign({}, r, { slot: 'pd-r-' + r.name, open: () => self.setState({ screen: 'results', region: r.name, filter: null }) })),
+
+      resultsTitle: s.region === 'All' ? 'All tastings' : s.region,
+      resultsCount: list.length + ' tastings · ' + (s.filter || 'no filter'),
+      results: list.map(x => brief(x)),
+      noResults: list.length === 0,
+      clearFilters: () => self.setState({ region: 'All', filter: null }),
+      regionChips: ['All'].concat(regionsMeta.map(r => r.name)).map(n => ({
+        name: n, cls: 'tag ' + (s.region === n ? 'tag-outline' : 'tag-neutral'),
+        pick: () => self.setState({ region: n })
+      })),
+      filterChips: ['Free today', 'Under €35', 'Family cellars', 'Groups of 8+'].map(n => ({
+        name: n, cls: 'tag ' + (s.filter === n ? 'tag-outline' : 'tag-neutral'),
+        pick: () => self.setState({ filter: s.filter === n ? null : n })
+      })),
+
+      pins: pinPos.map(p => {
+        const x = self.T.find(v => v.id === p.id), on = s.mapId === p.id;
+        return {
+          region: x.region, priceLabel: price(x), pick: () => self.setState({ mapId: p.id }),
+          style: 'position:absolute;top:' + p.top + ';left:' + p.left + ';display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:5px 9px;border-radius:var(--radius-md);border:1px solid ' +
+            (on ? 'var(--color-accent)' : 'var(--color-divider)') + ';background:' + (on ? 'var(--color-accent-100)' : 'rgba(243,242,242,.94)') +
+            ';box-shadow:var(--shadow-sm);color:' + (on ? 'var(--color-accent-800)' : 'var(--color-text)')
+        };
+      }),
+      mapPick: Object.assign({}, brief(mapPick)),
+      mapCardOpen: open(mapPick.id),
+
+      favFill: s.fav[t.id] ? 'currentColor' : 'none',
+      toggleFav: () => self.setState({ fav: Object.assign({}, s.fav, { [t.id]: !s.fav[t.id] }) }),
+      detailSlots: t.slots.map((sl, i) => ({
+        time: sl.time, left: sl.full ? 'Full' : sl.left,
+        pick: sl.full ? () => {} : () => self.setState({ slotIdx: i }),
+        style: self.cellStyle(!sl.full && s.slotIdx === i, 'padding:8px 14px;gap:1px' + (sl.full ? ';opacity:.4;cursor:not-allowed' : ''))
+      })),
+      selectedSlotLabel: this.whenText,
+
+      goWinery: () => self.nav('winery'),
+      backToDetail: () => self.nav('detail'),
+      wineryTastings: [{ title: t.title, dur: t.dur, size: t.size, priceLabel: price(t), open: () => self.nav('detail') }]
+        .concat((t.alt || []).map(a => ({ title: a.title, dur: a.dur, size: a.size, priceLabel: self.eur(a.price), open: () => self.nav('detail') }))),
+
+      days: this.dayList().map((d, i) => ({
+        dow: d.dow, num: d.num, foot: d.foot,
+        pick: () => self.setState({ dayIdx: i }),
+        style: self.cellStyle(s.dayIdx === i, 'width:58px;flex:none;padding:8px 0')
+      })),
+      bookingSlots: t.slots.map((sl, i) => ({
+        time: sl.time, left: sl.full ? 'Fully booked' : sl.left + ' left',
+        pick: sl.full ? () => {} : () => self.setState({ slotIdx: i }),
+        style: self.cellStyle(!sl.full && s.slotIdx === i, 'padding:11px 0;gap:2px' + (sl.full ? ';opacity:.4;cursor:not-allowed' : ''))
+      })),
+      guests: s.guests,
+      seatNote: (t.slots[s.slotIdx] || t.slots[0]).left + ' left at ' + (t.slots[s.slotIdx] || t.slots[0]).time,
+      inc: () => self.setState({ guests: Math.min(self.cap(t), s.guests + 1) }),
+      dec: () => self.setState({ guests: Math.max(1, s.guests - 1) }),
+      transfer: s.transfer,
+      transferLabel: '€15',
+      transferSuffix: s.transfer ? ' · transfer included' : '',
+      toggleTransfer: () => self.setState({ transfer: !s.transfer }),
+      transferStyle: 'display:flex;gap:11px;align-items:flex-start;margin-top:12px;padding:12px;cursor:pointer;border-radius:var(--radius-md);border:1px solid ' +
+        (s.transfer ? 'var(--color-accent)' : 'var(--color-divider)') + ';background:' + (s.transfer ? 'color-mix(in srgb,var(--color-accent) 7%,transparent)' : 'transparent'),
+      lines, totalLabel: this.eur(this.total), whenLabel: this.whenText,
+      guestLabel: s.guests + ' guest' + (s.guests > 1 ? 's' : ''),
+      payLabel: 'Pay ' + this.eur(this.total),
+      payMethods: [
+        { id: 'card', name: 'Visa · 4242', note: 'Saved' },
+        { id: 'apple', name: 'Apple Pay', note: 'Face ID' },
+        { id: 'cellar', name: 'Pay at the cellar', note: 'Card held' }
+      ].map(p => ({
+        name: p.name, note: p.note, on: s.pay === p.id, pick: () => self.setState({ pay: p.id }),
+        style: 'display:flex;align-items:center;gap:11px;padding:11px 12px;cursor:pointer;border-radius:var(--radius-md);border:1px solid ' +
+          (s.pay === p.id ? 'var(--color-accent)' : 'var(--color-divider)')
+      })),
+
+      goDiscover: () => self.nav('discover'),
+      goResults: () => self.nav('results'),
+      goMap: () => self.nav('map'),
+      goBooking: () => self.nav('booking'),
+      goPay: () => self.nav('pay'),
+      goTrips: () => self.nav('trips'),
+      back: () => self.nav(s.screen === 'detail' ? 'discover' : s.screen === 'winery' ? 'detail' : s.screen === 'booking' ? 'detail' : s.screen === 'pay' ? 'booking' : 'discover'),
+      confirm: () => {
+        const ref = 'PDR-' + (4820 + self.state.bookings.length * 7);
+        const b = {
+          ref, title: t.title, winery: t.winery, place: t.place, when: self.whenText,
+          guestLabel: self.state.guests + ' guest' + (self.state.guests > 1 ? 's' : ''),
+          transferSuffix: self.state.transfer ? ' · transfer' : '', total: self.eur(self.total),
+          hostLine: t.host + ' at ' + t.winery + ' has your booking. The ticket is in your inbox, and she will text if the gate is shut.',
+          rows: [
+            { k: 'When', v: self.whenText }, { k: 'Guests', v: self.state.guests }, { k: 'Pours', v: t.wines.length + ' wines · ' + t.dur },
+            { k: 'Transfer', v: self.state.transfer ? 'From ' + t.pickup : 'Not booked' },
+            { k: 'Paid', v: self.eur(self.total) }
+          ]
+        };
+        self.setState({ screen: 'ticket', latest: b, bookings: [b].concat(self.state.bookings) });
+      },
+      latest: latest || { ref: '', title: '', winery: '', place: '', hostLine: '', rows: [] },
+      bookings: s.bookings, hasBookings: s.bookings.length > 0, noBookings: s.bookings.length === 0,
+      saved: this.T.filter(x => s.fav[x.id]).concat(s.bookings.length || Object.keys(s.fav).length ? [] : [])
+        .map(x => ({ title: x.title, region: x.region, priceLabel: price(x), open: open(x.id) }))
+        .concat(Object.keys(s.fav).some(k => s.fav[k]) ? [] : [
+          { title: 'Bogdanuša at sunset, Hvar', region: 'Hvar', priceLabel: '€40', open: open('bogdanusa') },
+          { title: 'Graševina and the river light', region: 'Slavonia', priceLabel: '€28', open: open('grasevina') }
+        ]),
+
+      tabDiscover: this.tabStyle(s.screen === 'discover'),
+      tabMap: this.tabStyle(s.screen === 'map'),
+      tabSearch: this.tabStyle(s.screen === 'results'),
+      tabTrips: this.tabStyle(s.screen === 'trips'),
+
+      hostToday: [
+        { time: '11:00', who: 'Whitfield · 2', note: 'English · transfer from Rovinj', seats: '2 / 8' },
+        { time: '14:30', who: 'Bauer · 4', note: 'German · one not drinking', seats: '4 / 8' },
+        { time: '17:00', who: 'Rossi · 6', note: 'Italian · birthday', seats: '6 / 8' },
+        { time: '19:30', who: 'Closed', note: 'Family supper', seats: '—' }
+      ],
+      hostCaps: [
+        { name: 'Cellar table', label: '8 seats · 6 booked', pct: 75 },
+        { name: 'Courtyard', label: '12 seats · 4 booked', pct: 33 },
+        { name: 'Harvest walk', label: '6 seats · 6 booked', pct: 100 }
+      ].map(c => ({ name: c.name, label: c.label, barStyle: 'height:3px;border-radius:2px;background:var(--color-accent);width:' + c.pct + '%' })),
+      hostStats: [
+        { k: 'Guests hosted', v: '186' }, { k: 'Earned', v: '€6 840' },
+        { k: 'Average party', v: '3.4' }, { k: 'Rating', v: '4.9' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
